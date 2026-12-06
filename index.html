@@ -4,383 +4,273 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MindEase - Student Mental Wellness</title>
+    <title>MindEase | Student Mental Wellness</title>
     <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
 
-    <!-- Sidebar -->
+<!-- AUTHENTICATION -->
+<section id="authPage" class="auth-container">
+    <div class="auth-box">
+        <h1>🌿 MindEase</h1>
+        <p class="subtitle">Your mental wellness matters.</p>
+
+        <div class="auth-tabs">
+            <button onclick="showAuth('login')">Login</button>
+            <button onclick="showAuth('register')">Register</button>
+        </div>
+
+        <form id="loginForm">
+            <h2>Welcome Back</h2>
+
+            <label>Email</label>
+            <input type="email" id="loginEmail" required>
+
+            <label>Password</label>
+            <input type="password" id="loginPassword" required>
+
+            <label>Login As</label>
+            <select id="loginRole">
+                <option value="student">Student</option>
+                <option value="counsellor">Counsellor</option>
+            </select>
+
+            <button type="submit" class="primary-btn">Login</button>
+            <p id="loginMessage"></p>
+        </form>
+
+        <form id="registerForm" class="hidden">
+            <h2>Create Student Account</h2>
+
+            <label>Full Name</label>
+            <input type="text" id="regName" required>
+
+            <label>Email</label>
+            <input type="email" id="regEmail" required>
+
+            <label>Password</label>
+            <input type="password" id="regPassword" minlength="4" required>
+
+            <label>Department</label>
+            <select id="regDepartment">
+                <option>Computer Science</option>
+                <option>Information Technology</option>
+                <option>Electronics</option>
+                <option>Mechanical</option>
+                <option>Other</option>
+            </select>
+
+            <label>Semester</label>
+            <select id="regSemester">
+                <option>1</option><option>2</option>
+                <option>3</option><option>4</option>
+                <option>5</option><option>6</option>
+                <option>7</option><option>8</option>
+            </select>
+
+            <button type="submit" class="primary-btn">Register</button>
+            <p id="registerMessage"></p>
+        </form>
+
+        <small>Demo prototype only. Do not use real or sensitive passwords.</small>
+    </div>
+</section>
+
+<!-- MAIN APPLICATION -->
+<div id="appPage" class="hidden">
+
     <aside class="sidebar">
+        <h2>🌿 MindEase</h2>
+        <p id="userWelcome">Welcome!</p>
 
-        <div class="logo">
-            <span>✦</span>
-            <div>
-                <h2>MindEase</h2>
-                <p>Student Wellness</p>
-            </div>
-        </div>
+        <button onclick="showPage('dashboard')">Dashboard</button>
+        <button onclick="showPage('mood')">Mood Tracker</button>
+        <button onclick="showPage('assessment')">Self Assessment</button>
+        <button onclick="showPage('resources')">Wellness Resources</button>
+        <button onclick="showPage('booking')">Counselling</button>
 
-        <p class="menu-title">YOUR SPACE</p>
-
-        <nav>
-            <button onclick="showPage('dashboard')">⌂ Dashboard</button>
-            <button onclick="showPage('mood')">☻ Mood Tracker</button>
-            <button onclick="showPage('assessment')">♡ Self Assessment</button>
-            <button onclick="showPage('resources')">☼ Wellness Resources</button>
-            <button onclick="showPage('booking')">▦ Book Counselling</button>
-        </nav>
-
-        <div class="sidebar-bottom">
-            <p>🔒 Your space is private</p>
-            <h4>Student Account</h4>
-        </div>
-
+        <button class="logout-btn" onclick="logout()">Logout</button>
     </aside>
 
+    <main class="content">
 
-    <!-- Main Website -->
-    <main class="main-content">
-
-        <header>
-            <p>MindEase / <span id="pageTitle">Dashboard</span></p>
-            <div>● Your Wellness Space</div>
-        </header>
-
-
-        <!-- Dashboard -->
+        <!-- DASHBOARD -->
         <section id="dashboard" class="page">
-
-            <div class="welcome">
-                <div>
-                    <p class="small-title">A LITTLE SPACE FOR YOU</p>
-
-                    <h1>Hello, Student ☀</h1>
-
-                    <p>
-                        Take a breath. You don't have to figure
-                        everything out today.
-                    </p>
-
-                    <button class="primary" onclick="showPage('mood')">
-                        Check in with yourself →
-                    </button>
-                </div>
-
-                <div class="welcome-decoration">
-                    🌿 ☁️ 🌷
-                </div>
-            </div>
-
-
-            <h2>Your wellbeing, one step at a time</h2>
-            <p class="subtitle">
-                Small steps count. How can we support you today?
-            </p>
-
+            <h1>Student Wellness Dashboard</h1>
+            <p>Take a moment for yourself. Your wellbeing matters.</p>
 
             <div class="cards">
-
-                <div class="card" onclick="showPage('mood')">
-                    <div class="icon purple">☻</div>
-                    <h3>Mood Tracker</h3>
-                    <p>
-                        Pause for a moment and check in
-                        with how you're feeling.
-                    </p>
-                    <a>Record your mood →</a>
+                <div class="card">
+                    <h3>🌸 Mood Tracker</h3>
+                    <p>Record how you feel today.</p>
+                    <button onclick="showPage('mood')">Track Mood</button>
                 </div>
 
-                <div class="card" onclick="showPage('assessment')">
-                    <div class="icon peach">♡</div>
-                    <h3>Self Assessment</h3>
-                    <p>
-                        Reflect on your stress and wellbeing
-                        with a short check-in.
-                    </p>
-                    <a>Start assessment →</a>
+                <div class="card">
+                    <h3>🧠 Self Assessment</h3>
+                    <p>Reflect on your stress and wellbeing.</p>
+                    <button onclick="showPage('assessment')">Start Assessment</button>
                 </div>
 
-                <div class="card" onclick="showPage('resources')">
-                    <div class="icon green">☼</div>
-                    <h3>Wellness Resources</h3>
-                    <p>
-                        Explore simple techniques to help
-                        you feel more balanced.
-                    </p>
-                    <a>Explore resources →</a>
+                <div class="card">
+                    <h3>📚 Wellness Resources</h3>
+                    <p>Explore helpful wellness practices.</p>
+                    <button onclick="showPage('resources')">Explore Resources</button>
                 </div>
 
-                <div class="card" onclick="showPage('booking')">
-                    <div class="icon blue">▦</div>
-                    <h3>Counselling</h3>
-                    <p>
-                        Taking support is a strength.
-                        Find a time to talk.
-                    </p>
-                    <a>Book a session →</a>
+                <div class="card">
+                    <h3>💬 Counselling</h3>
+                    <p>Request a counselling appointment.</p>
+                    <button onclick="showPage('booking')">Book Appointment</button>
                 </div>
-
             </div>
 
-
-            <div class="bottom-section">
-
-                <div class="history">
-                    <h3>Your Recent Check-ins</h3>
-                    <p>Your mood history will appear here.</p>
-                    <button class="secondary" onclick="showPage('mood')">
-                        Add First Check-in
-                    </button>
-                </div>
-
-                <div class="quote">
-                    <h2>“</h2>
-                    <h3>
-                        You deserve the same kindness
-                        you give to others.
-                    </h3>
-                    <p>A reminder for today ♡</p>
-                </div>
-
+            <div class="card">
+                <h3>Your Latest Mood</h3>
+                <p id="latestMood">No mood recorded yet.</p>
             </div>
-
         </section>
 
-
-        <!-- Mood Tracker -->
+        <!-- MOOD TRACKER -->
         <section id="mood" class="page hidden">
-
             <h1>Mood Tracker</h1>
+            <p>How are you feeling today?</p>
 
-            <p class="subtitle">
-                There is no right or wrong feeling.
-                How are you feeling today?
-            </p>
-
-            <div class="content-box">
-
-                <h2>Choose your current mood</h2>
-
-                <div class="moods">
-
-                    <button onclick="selectMood('Great', this)">
-                        😄<br>Great
-                    </button>
-
-                    <button onclick="selectMood('Good', this)">
-                        🙂<br>Good
-                    </button>
-
-                    <button onclick="selectMood('Okay', this)">
-                        😐<br>Okay
-                    </button>
-
-                    <button onclick="selectMood('Low', this)">
-                        😔<br>Low
-                    </button>
-
-                    <button onclick="selectMood('Stressed', this)">
-                        😣<br>Stressed
-                    </button>
-
-                </div>
-
-                <label for="moodNote">Add a note (optional)</label>
-
-                <textarea id="moodNote"
-                    placeholder="What's on your mind today?"></textarea>
-
-                <button class="primary" onclick="saveMood()">
-                    Save Check-in
-                </button>
-
-                <p id="moodResult"></p>
-
+            <div class="mood-options">
+                <button onclick="selectMood('Happy')">😊 Happy</button>
+                <button onclick="selectMood('Calm')">😌 Calm</button>
+                <button onclick="selectMood('Okay')">🙂 Okay</button>
+                <button onclick="selectMood('Stressed')">😟 Stressed</button>
+                <button onclick="selectMood('Sad')">😔 Sad</button>
             </div>
 
+            <p id="selectedMood">Select a mood above.</p>
+            <button class="primary-btn" onclick="saveMood()">Save Mood</button>
+            <p id="moodMessage"></p>
         </section>
 
-
-        <!-- Self Assessment -->
+        <!-- SELF ASSESSMENT -->
         <section id="assessment" class="page hidden">
+            <h1>Wellness Self-Assessment</h1>
+            <p>This is a simple reflection activity, not a clinical diagnosis.</p>
 
-            <h1>Self Assessment</h1>
-
-            <p class="subtitle">
-                Reflect on how you've been feeling recently.
-            </p>
-
-            <div class="content-box">
-
-                <p class="notice">
-                    This is a basic wellness reflection,
-                    not a medical diagnosis.
-                </p>
-
-                <h3>How often have you felt stressed recently?</h3>
-
-                <select id="stress">
-                    <option value="">Choose an answer</option>
-                    <option value="1">Not at all</option>
-                    <option value="2">Sometimes</option>
-                    <option value="3">Often</option>
-                    <option value="4">Almost always</option>
-                </select>
-
-                <h3>How often have you struggled to relax?</h3>
-
-                <select id="relax">
-                    <option value="">Choose an answer</option>
-                    <option value="1">Not at all</option>
-                    <option value="2">Sometimes</option>
-                    <option value="3">Often</option>
-                    <option value="4">Almost always</option>
-                </select>
-
-                <h3>Do you feel supported by people around you?</h3>
-
-                <select id="support">
-                    <option value="">Choose an answer</option>
-                    <option value="1">Almost always</option>
+            <form id="assessmentForm">
+                <label>How often have you felt stressed recently?</label>
+                <select class="answer" required>
+                    <option value="0">Rarely</option>
+                    <option value="1">Sometimes</option>
                     <option value="2">Often</option>
-                    <option value="3">Sometimes</option>
-                    <option value="4">Not at all</option>
                 </select>
 
-                <br><br>
+                <label>How often have you struggled to concentrate?</label>
+                <select class="answer" required>
+                    <option value="0">Rarely</option>
+                    <option value="1">Sometimes</option>
+                    <option value="2">Often</option>
+                </select>
 
-                <button class="primary" onclick="assessmentResult()">
-                    Submit Assessment
-                </button>
+                <label>How often have you felt overwhelmed?</label>
+                <select class="answer" required>
+                    <option value="0">Rarely</option>
+                    <option value="1">Sometimes</option>
+                    <option value="2">Often</option>
+                </select>
 
-                <p id="assessmentResultText"></p>
+                <label>How often has your sleep been disturbed by worries?</label>
+                <select class="answer" required>
+                    <option value="0">Rarely</option>
+                    <option value="1">Sometimes</option>
+                    <option value="2">Often</option>
+                </select>
 
-            </div>
+                <button class="primary-btn" type="submit">View Reflection</button>
+            </form>
 
+            <div id="assessmentResult" class="card"></div>
         </section>
 
-
-        <!-- Wellness Resources -->
+        <!-- WELLNESS RESOURCES -->
         <section id="resources" class="page hidden">
-
             <h1>Wellness Resources</h1>
 
-            <p class="subtitle">
-                Take a moment for yourself.
-            </p>
-
             <div class="cards">
-
                 <div class="card">
-                    <div class="icon purple">🌬️</div>
-                    <h3>Breathing Exercise</h3>
-                    <p>
-                        Breathe in gently for 4 counts.
-                        Breathe out for 6 counts.
-                        Repeat a few times comfortably.
-                    </p>
+                    <h3>🌬️ Breathing Exercise</h3>
+                    <p>Inhale slowly for 4 seconds, hold for 4 seconds,
+                    and exhale for 4 seconds. Repeat gently.</p>
                 </div>
 
                 <div class="card">
-                    <div class="icon peach">📝</div>
-                    <h3>Journaling</h3>
-                    <p>
-                        Write down your thoughts and
-                        one small thing you can do next.
-                    </p>
+                    <h3>📖 Study-Life Balance</h3>
+                    <p>Break large tasks into smaller steps.
+                    Take regular breaks and maintain a realistic schedule.</p>
                 </div>
 
                 <div class="card">
-                    <div class="icon green">🚶</div>
-                    <h3>Take a Break</h3>
-                    <p>
-                        Stretch, drink some water,
-                        or take a short walk.
-                    </p>
+                    <h3>🌙 Healthy Sleep</h3>
+                    <p>Try to maintain a regular sleep schedule.
+                    Reduce screen time before bed.</p>
                 </div>
 
                 <div class="card">
-                    <div class="icon blue">🤝</div>
-                    <h3>Reach Out</h3>
-                    <p>
-                        Talk to a trusted friend,
-                        mentor, or qualified counsellor.
-                    </p>
+                    <h3>🤝 Reach Out</h3>
+                    <p>Talk to a trusted friend, family member,
+                    faculty mentor, or qualified counsellor.</p>
                 </div>
-
             </div>
-
         </section>
 
-
-        <!-- Counselling Booking -->
+        <!-- COUNSELLING BOOKING -->
         <section id="booking" class="page hidden">
+            <h1>Counselling Appointment</h1>
+            <p>Request a session with a counsellor.</p>
 
-            <h1>Book Counselling</h1>
+            <form id="bookingForm" class="card">
+                <label>Preferred Date</label>
+                <input type="date" id="bookingDate" required>
 
-            <p class="subtitle">
-                Asking for support is a positive step.
-            </p>
+                <label>Preferred Time</label>
+                <select id="bookingTime">
+                    <option>10:00 AM</option>
+                    <option>11:00 AM</option>
+                    <option>12:00 PM</option>
+                    <option>2:00 PM</option>
+                    <option>3:00 PM</option>
+                    <option>4:00 PM</option>
+                </select>
 
-            <div class="content-box">
+                <label>Reason for Appointment</label>
+                <select id="bookingReason">
+                    <option>Academic Stress</option>
+                    <option>Personal Concerns</option>
+                    <option>Anxiety or Worry</option>
+                    <option>Emotional Wellbeing</option>
+                    <option>General Guidance</option>
+                </select>
 
-                <h2>Request an Appointment</h2>
+                <label>Additional Note (Optional)</label>
+                <textarea id="bookingNote" placeholder="Write a short note..."></textarea>
 
-                <form onsubmit="bookAppointment(event)">
-
-                    <label for="studentName">Student Name</label>
-                    <input type="text" id="studentName"
-                        placeholder="Enter your name" required>
-
-                    <label for="counsellor">Choose Counsellor</label>
-                    <select id="counsellor" required>
-                        <option value="">Select counsellor</option>
-                        <option>College Counsellor</option>
-                        <option>Student Wellness Advisor</option>
-                        <option>Academic Support Counsellor</option>
-                    </select>
-
-                    <label for="date">Preferred Date</label>
-                    <input type="date" id="date" required>
-
-                    <label for="time">Preferred Time</label>
-                    <select id="time" required>
-                        <option value="">Select time</option>
-                        <option>10:00 AM</option>
-                        <option>11:30 AM</option>
-                        <option>1:00 PM</option>
-                        <option>2:30 PM</option>
-                        <option>4:00 PM</option>
-                    </select>
-
-                    <label for="reason">Reason for Appointment (Optional)</label>
-                    <textarea id="reason"
-                        placeholder="You may share a little about what you'd like support with."></textarea>
-
-                    <br><br>
-
-                    <button class="primary" type="submit">
-                        Request Appointment →
-                    </button>
-
-                </form>
-
-                <p id="bookingResult"></p>
-
-            </div>
-
+                <button class="primary-btn" type="submit">Submit Request</button>
+                <p id="bookingMessage"></p>
+            </form>
         </section>
 
-
-        <footer>
-            MindEase · Student Mental Wellness System
-        </footer>
+        <!-- COUNSELLOR DEMO VIEW -->
+        <section id="counsellor" class="page hidden">
+            <h1>Counsellor Dashboard</h1>
+            <p>Welcome to the counsellor demo view.</p>
+            <div class="card">
+                <h3>Appointment Management</h3>
+                <p>In the full system, counsellors would securely view,
+                manage, and respond to student appointment requests.</p>
+                <p id="demoAppointments">No demo appointment data loaded.</p>
+            </div>
+        </section>
 
     </main>
+</div>
 
-    <script src="script.js"></script>
-
+<script src="script.js"></script>
 </body>
 </html>
-
