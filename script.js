@@ -1,270 +1,245 @@
 
-/* =====================================
-   PAGE NAVIGATION
-===================================== */
+let currentUser = null;
+let selectedMood = "";
 
+// DEMO COUNSELLOR CREDENTIALS
+const counsellorEmail = "counsellor@mindease.demo";
+const counsellorPassword = "mindease123";
+
+// Show Login or Registration
+function showAuth(type) {
+    document.getElementById("loginForm").classList.toggle("hidden", type !== "login");
+    document.getElementById("registerForm").classList.toggle("hidden", type !== "register");
+}
+
+// Student Registration
+document.getElementById("registerForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    let users = JSON.parse(localStorage.getItem("mindeaseUsers")) || [];
+
+    const user = {
+        name: document.getElementById("regName").value,
+        email: document.getElementById("regEmail").value.toLowerCase(),
+        password: document.getElementById("regPassword").value,
+        department: document.getElementById("regDepartment").value,
+        semester: document.getElementById("regSemester").value,
+        role: "student"
+    };
+
+    if (users.some(u => u.email === user.email)) {
+        document.getElementById("registerMessage").textContent =
+            "An account with this email already exists.";
+        return;
+    }
+
+    users.push(user);
+    localStorage.setItem("mindeaseUsers", JSON.stringify(users));
+
+    document.getElementById("registerMessage").textContent =
+        "Registration successful! Please login.";
+
+    document.getElementById("registerForm").reset();
+
+    setTimeout(() => showAuth("login"), 1200);
+});
+
+// Login
+document.getElementById("loginForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const email = document.getElementById("loginEmail").value.toLowerCase();
+    const password = document.getElementById("loginPassword").value;
+    const role = document.getElementById("loginRole").value;
+
+    // Demo counsellor account
+    if (role === "counsellor") {
+        if (email === counsellorEmail && password === counsellorPassword) {
+            currentUser = {
+                name: "Demo Counsellor",
+                email: email,
+                role: "counsellor"
+            };
+
+            openApplication();
+            showPage("counsellor");
+        } else {
+            document.getElementById("loginMessage").textContent =
+                "Invalid demo counsellor credentials.";
+        }
+
+        return;
+    }
+
+    // Student account
+    const users = JSON.parse(localStorage.getItem("mindeaseUsers")) || [];
+
+    const user = users.find(u =>
+        u.email === email && u.password === password && u.role === "student"
+    );
+
+    if (user) {
+        currentUser = user;
+        openApplication();
+        showPage("dashboard");
+    } else {
+        document.getElementById("loginMessage").textContent =
+            "Invalid email or password. Please register first.";
+    }
+});
+
+// Open Application
+function openApplication() {
+    document.getElementById("authPage").classList.add("hidden");
+    document.getElementById("appPage").classList.remove("hidden");
+
+    document.getElementById("userWelcome").textContent =
+        "Welcome, " + currentUser.name + "!";
+
+    loadLatestMood();
+}
+
+// Navigation
 function showPage(pageId) {
-
-    const pages = document.querySelectorAll(".page");
-
-    pages.forEach(function(page) {
+    document.querySelectorAll(".page").forEach(page => {
         page.classList.add("hidden");
     });
 
     document.getElementById(pageId).classList.remove("hidden");
-
-    const titles = {
-        dashboard: "Dashboard",
-        mood: "Mood Tracker",
-        assessment: "Self Assessment",
-        resources: "Wellness Resources",
-        booking: "Book Counselling"
-    };
-
-    document.getElementById("pageTitle").textContent = titles[pageId];
-
-    window.scrollTo(0, 0);
 }
 
+// Logout
+function logout() {
+    currentUser = null;
 
-/* =====================================
-   MOOD TRACKER
-===================================== */
+    document.getElementById("appPage").classList.add("hidden");
+    document.getElementById("authPage").classList.remove("hidden");
 
-let selectedMood = "";
+    document.getElementById("loginForm").reset();
+    document.getElementById("loginMessage").textContent = "";
 
-function selectMood(mood, button) {
+    showAuth("login");
+}
 
+// Mood Selection
+function selectMood(mood) {
     selectedMood = mood;
 
-    const moodButtons = document.querySelectorAll(".moods button");
-
-    moodButtons.forEach(function(btn) {
-        btn.style.background = "white";
-        btn.style.borderColor = "#e2eae4";
-    });
-
-    button.style.background = "#eaf3ed";
-    button.style.borderColor = "#7fa18a";
+    document.getElementById("selectedMood").textContent =
+        "Your selected mood: " + mood;
 }
 
-
+// Save Mood
 function saveMood() {
-
-    if (selectedMood === "") {
-        document.getElementById("moodResult").textContent =
-            "Please select your mood first.";
+    if (!selectedMood) {
+        document.getElementById("moodMessage").textContent =
+            "Please select a mood first.";
         return;
     }
 
-    const note = document.getElementById("moodNote").value;
+    let moods = JSON.parse(localStorage.getItem("mindeaseMoods")) || {};
 
-    const moodEntry = {
+    moods[currentUser.email] = {
         mood: selectedMood,
-        note: note,
         date: new Date().toLocaleDateString()
     };
 
-    let moodHistory = JSON.parse(
-        localStorage.getItem("moodHistory") || "[]"
-    );
+    localStorage.setItem("mindeaseMoods", JSON.stringify(moods));
 
-    moodHistory.push(moodEntry);
+    document.getElementById("moodMessage").textContent =
+        "Your mood has been saved successfully.";
 
-    localStorage.setItem(
-        "moodHistory",
-        JSON.stringify(moodHistory)
-    );
-
-    document.getElementById("moodResult").innerHTML =
-        "<span style='color:green;font-weight:bold'>" +
-        "Your mood check-in has been saved successfully! ♡" +
-        "</span>";
-
-    document.getElementById("moodNote").value = "";
-
-    selectedMood = "";
-
-    displayMoodHistory();
+    loadLatestMood();
 }
 
+// Load Latest Mood
+function loadLatestMood() {
+    let moods = JSON.parse(localStorage.getItem("mindeaseMoods")) || {};
 
-/* Display Saved Mood History */
-
-function displayMoodHistory() {
-
-    const moodHistory = JSON.parse(
-        localStorage.getItem("moodHistory") || "[]"
-    );
-
-    const historySection = document.querySelector(".history");
-
-    if (!historySection) return;
-
-    if (moodHistory.length === 0) {
-        historySection.innerHTML = `
-            <h3>Your Recent Check-ins</h3>
-            <p>Your mood history will appear here.</p>
-            <button class="secondary" onclick="showPage('mood')">
-                Add First Check-in
-            </button>
-        `;
-        return;
-    }
-
-    const latestMood = moodHistory[moodHistory.length - 1];
-
-    historySection.innerHTML = `
-        <h3>Your Recent Check-ins</h3>
-
-        <p>
-            Latest Mood: <strong>${latestMood.mood}</strong>
-        </p>
-
-        <p>Date: ${latestMood.date}</p>
-
-        <button class="secondary" onclick="showPage('mood')">
-            Add Another Check-in
-        </button>
-    `;
-}
-
-
-/* =====================================
-   SELF ASSESSMENT
-===================================== */
-
-function assessmentResult() {
-
-    const stress = document.getElementById("stress").value;
-
-    const relax = document.getElementById("relax").value;
-
-    const support = document.getElementById("support").value;
-
-    const result = document.getElementById("assessmentResultText");
-
-    if (stress === "" || relax === "" || support === "") {
-
-        result.innerHTML =
-            "<p style='color:red'>Please answer all questions.</p>";
-
-        return;
-    }
-
-    const score =
-        Number(stress) +
-        Number(relax) +
-        Number(support);
-
-    let message = "";
-
-    if (score <= 5) {
-
-        message =
-            "Your responses suggest things may feel manageable. " +
-            "Continue making time for rest and activities you enjoy.";
-
-    } else if (score <= 8) {
-
-        message =
-            "You may be experiencing some stress. " +
-            "Try taking a break, maintaining a healthy routine, " +
-            "and talking to someone you trust.";
-
+    if (moods[currentUser.email]) {
+        document.getElementById("latestMood").textContent =
+            moods[currentUser.email].mood + " recorded on " +
+            moods[currentUser.email].date;
     } else {
-
-        message =
-            "You may be feeling quite overwhelmed. " +
-            "Consider reaching out to a trusted person " +
-            "or a qualified counsellor for support.";
+        document.getElementById("latestMood").textContent =
+            "No mood recorded yet.";
     }
-
-    result.innerHTML = `
-        <div class="notice">
-            <h3>Your Wellness Reflection</h3>
-            <p>${message}</p>
-            <br>
-            <small>
-                This reflection is not a medical diagnosis.
-                If you need support, consider speaking with
-                a qualified mental health professional.
-            </small>
-        </div>
-    `;
 }
 
+// Self Assessment
+document.getElementById("assessmentForm").addEventListener("submit", function(e) {
+    e.preventDefault();
 
-/* =====================================
-   COUNSELLING APPOINTMENT BOOKING
-===================================== */
+    const answers = document.querySelectorAll(".answer");
+    let score = 0;
 
-function bookAppointment(event) {
+    answers.forEach(answer => {
+        score += Number(answer.value);
+    });
 
-    event.preventDefault();
+    let result = "";
 
-    const name = document.getElementById("studentName").value;
+    if (score <= 2) {
+        result = "Your responses suggest relatively low stress at the moment. " +
+                 "Continue maintaining healthy routines and taking care of yourself.";
+    } else if (score <= 5) {
+        result = "Your responses suggest you may be experiencing some stress. " +
+                 "Consider taking breaks, talking to someone you trust, " +
+                 "and exploring the wellness resources.";
+    } else {
+        result = "Your responses suggest you may be feeling overwhelmed. " +
+                 "Consider reaching out to a trusted person or qualified counsellor " +
+                 "for additional support.";
+    }
 
-    const counsellor = document.getElementById("counsellor").value;
+    document.getElementById("assessmentResult").innerHTML =
+        "<h3>Your Reflection</h3><p>" + result + "</p>" +
+        "<p><small>This is a simple educational reflection, not a diagnosis.</small></p>";
+});
 
-    const date = document.getElementById("date").value;
+// Counselling Booking
+document.getElementById("bookingForm").addEventListener("submit", function(e) {
+    e.preventDefault();
 
-    const time = document.getElementById("time").value;
-
-    const reason = document.getElementById("reason").value;
+    let appointments =
+        JSON.parse(localStorage.getItem("mindeaseAppointments")) || [];
 
     const appointment = {
-        studentName: name,
-        counsellor: counsellor,
-        date: date,
-        time: time,
-        reason: reason
+        student: currentUser.name,
+        email: currentUser.email,
+        date: document.getElementById("bookingDate").value,
+        time: document.getElementById("bookingTime").value,
+        reason: document.getElementById("bookingReason").value,
+        note: document.getElementById("bookingNote").value,
+        status: "Pending"
     };
-
-    let appointments = JSON.parse(
-        localStorage.getItem("appointments") || "[]"
-    );
 
     appointments.push(appointment);
 
     localStorage.setItem(
-        "appointments",
+        "mindeaseAppointments",
         JSON.stringify(appointments)
     );
 
-    document.getElementById("bookingResult").innerHTML = `
-        <div class="notice">
-            <h3>Appointment Request Saved! ✓</h3>
+    document.getElementById("bookingMessage").textContent =
+        "Appointment request submitted successfully! Status: Pending.";
 
-            <p>Your demo appointment request has been recorded.</p>
-
-            <p><strong>Counsellor:</strong> ${counsellor}</p>
-
-            <p><strong>Date:</strong> ${date}</p>
-
-            <p><strong>Time:</strong> ${time}</p>
-
-            <p>
-                Note: This prototype saves information only
-                in your browser. It does not send a real
-                appointment request to a counsellor.
-            </p>
-        </div>
-    `;
-
-    document.querySelector("#booking form").reset();
-}
-
-
-/* =====================================
-   INITIALIZE WEBSITE
-===================================== */
-
-document.addEventListener("DOMContentLoaded", function() {
-
-    displayMoodHistory();
-
-    showPage("dashboard");
-
+    document.getElementById("bookingForm").reset();
 });
 
+// Demo counsellor appointment view
+function loadCounsellorAppointments() {
+    const appointments =
+        JSON.parse(localStorage.getItem("mindeaseAppointments")) || [];
+
+    if (appointments.length === 0) {
+        document.getElementById("demoAppointments").textContent =
+            "No appointments have been requested in this browser.";
+        return;
+    }
+
+    document.getElementById("demoAppointments").innerHTML =
+        appointments.map(a =>
+            `<p><strong>${a.student}</strong> | ${a.date} | ${a.time} | ${a.reason} | ${a.status}</p>`
+        ).join("");
+}
